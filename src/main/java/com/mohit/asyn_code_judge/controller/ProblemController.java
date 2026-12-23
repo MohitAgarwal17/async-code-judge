@@ -1,18 +1,12 @@
 package com.mohit.asyn_code_judge.controller;
 
 import com.mohit.asyn_code_judge.dto.CreateProblemRequest;
+import com.mohit.asyn_code_judge.dto.ProblemResponse;
 import com.mohit.asyn_code_judge.entity.Problem;
 import com.mohit.asyn_code_judge.service.ProblemService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
@@ -28,25 +22,25 @@ public class ProblemController {
     }
 
     @PostMapping
-    public ResponseEntity<Problem> create(@Valid @RequestBody CreateProblemRequest req) {
+    public ResponseEntity<ProblemResponse> create(@Valid @RequestBody CreateProblemRequest req) {
         Problem saved = service.create(req);
         URI location = URI.create("/api/problems/" + saved.getId());
-        return ResponseEntity.created(location).body(saved);
+        return ResponseEntity.created(location).body(ProblemResponse.from(saved));
     }
 
     @GetMapping
-    public List<Problem> list() {
-        return service.findAll();
+    public List<ProblemResponse> list() {
+        return service.findAll().stream().map(ProblemResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public Problem get(@PathVariable Long id) {
-        return service.findById(id);
+    public ProblemResponse get(@PathVariable Long id) {
+        return ProblemResponse.from(service.findById(id));
     }
 
     @PutMapping("/{id}")
-    public Problem update(@PathVariable Long id, @Valid @RequestBody CreateProblemRequest req) {
-        return service.update(id, req);
+    public ProblemResponse update(@PathVariable Long id, @Valid @RequestBody CreateProblemRequest req) {
+        return ProblemResponse.from(service.update(id, req));
     }
 
     @DeleteMapping("/{id}")

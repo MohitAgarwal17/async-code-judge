@@ -10,7 +10,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,6 @@ public class Problem {
     private Instant createdAt;
 
     @OneToMany(mappedBy = "problem")
-    @JsonIgnore
     private List<TestCase> testCases = new ArrayList<>();
 
     @PrePersist

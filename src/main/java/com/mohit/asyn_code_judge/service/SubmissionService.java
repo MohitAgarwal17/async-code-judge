@@ -1,6 +1,7 @@
 package com.mohit.asyn_code_judge.service;
 
 import com.mohit.asyn_code_judge.dto.CreateSubmissionRequest;
+import com.mohit.asyn_code_judge.dto.SubmissionResponse;
 import com.mohit.asyn_code_judge.entity.Problem;
 import com.mohit.asyn_code_judge.entity.Submission;
 import com.mohit.asyn_code_judge.entity.SubmissionStatus;
@@ -13,6 +14,7 @@ import com.mohit.asyn_code_judge.repository.ProblemRepository;
 import com.mohit.asyn_code_judge.repository.SubmissionRepository;
 import com.mohit.asyn_code_judge.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
@@ -35,19 +37,23 @@ public class SubmissionService {
         this.languagePolicy = languagePolicy;
     }
 
-    public List<Submission> getAllSubmissions(SubmissionStatus status) {
-        if (status == null) {
-            return submissionRepository.findAll();
-        }
-        return submissionRepository.findByStatus(status);
+    @Transactional(readOnly = true)
+    public List<SubmissionResponse> getAllSubmissions(SubmissionStatus status) {
+        List<Submission> submissions = (status == null)
+                ? submissionRepository.findAll()
+                : submissionRepository.findByStatus(status);
+        return submissions.stream().map(SubmissionResponse::from).toList();
     }
 
-    public Submission getSubmissionById(Long id) {
-        return submissionRepository.findById(id)
+    @Transactional(readOnly = true)
+    public SubmissionResponse getSubmissionById(Long id) {
+        Submission submission = submissionRepository.findById(id)
                 .orElseThrow(() -> new SubmissionNotFoundException(id));
+        return SubmissionResponse.from(submission);
     }
 
-    public Submission createSubmission(CreateSubmissionRequest request) {
+    @Transactional
+    public SubmissionResponse createSubmission(CreateSubmissionRequest request) {
         String language = request.language().toLowerCase(Locale.ROOT);
         if (!languagePolicy.isSupported(language)) {
             throw new UnsupportedLanguageException(request.language());
@@ -63,9 +69,10 @@ public class SubmissionService {
         submission.setStatus(SubmissionStatus.QUEUED);
         submission.setUser(user);
         submission.setProblem(problem);
-        return submissionRepository.save(submission);
+        return SubmissionResponse.from(submissionRepository.save(submission));
     }
 
+    @Transactional
     public void deleteSubmission(Long id) {
         if (!submissionRepository.existsById(id)) {
             throw new SubmissionNotFoundException(id);

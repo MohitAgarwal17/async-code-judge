@@ -1,7 +1,7 @@
 package com.mohit.asyn_code_judge.controller;
 
 import com.mohit.asyn_code_judge.dto.CreateSubmissionRequest;
-import com.mohit.asyn_code_judge.entity.Submission;
+import com.mohit.asyn_code_judge.dto.SubmissionResponse;
 import com.mohit.asyn_code_judge.entity.SubmissionStatus;
 import com.mohit.asyn_code_judge.service.SubmissionService;
 import jakarta.validation.Valid;
@@ -23,19 +23,19 @@ public class SubmissionController {
     }
 
     @GetMapping
-    public List<Submission> getAllSubmissions(@RequestParam(required = false)SubmissionStatus status) {
+    public List<SubmissionResponse> getAllSubmissions(@RequestParam(required = false) SubmissionStatus status) {
         return submissionService.getAllSubmissions(status);
     }
 
     @GetMapping("/{id}")
-    public Submission getSubmission(@PathVariable Long id) {
+    public SubmissionResponse getSubmission(@PathVariable Long id) {
         return submissionService.getSubmissionById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Submission> createSubmission(@Valid @RequestBody CreateSubmissionRequest request) {
-        Submission saved=submissionService.createSubmission(request);
-        URI location = URI.create("/api/submissions/" + saved.getId());
+    public ResponseEntity<SubmissionResponse> createSubmission(@Valid @RequestBody CreateSubmissionRequest request) {
+        SubmissionResponse saved = submissionService.createSubmission(request);
+        URI location = URI.create("/api/submissions/" + saved.id());
         return ResponseEntity.created(location).body(saved);
     }
 
