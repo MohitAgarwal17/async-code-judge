@@ -53,12 +53,4 @@ public class Submission {
         this.status = status;
     }
 
-    public Long getUserId() {
-        return user.getId();
-    }
-
-    public Long getProblemId() {
-        return problem.getId();
-    }
-
 }
