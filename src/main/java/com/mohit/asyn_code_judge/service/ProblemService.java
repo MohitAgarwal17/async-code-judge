@@ -42,6 +42,7 @@ public class ProblemService {
     public Problem update(Long id, CreateProblemRequest req) {
         Problem problem = findById(id);
         problem.setTitle(req.title());
+        problem.setSlug(req.slug());
         problem.setDescription(req.description());
         problem.setDifficulty(req.difficulty());
         problem.setTimeLimitMs(req.timeLimitMs());

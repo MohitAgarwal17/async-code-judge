@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Locale;
 
 @Component
 public class LanguagePolicy {
@@ -15,6 +14,6 @@ public class LanguagePolicy {
     }
 
     public boolean isSupported(String language){
-        return supportedLanguages.contains(language.toLowerCase(Locale.ROOT));
+        return supportedLanguages.contains(language);
     }
 }
