@@ -11,6 +11,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.dao.DataIntegrityViolationException;
+import java.sql.SQLException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -83,7 +86,37 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
-        ApiError body = new ApiError(400, "Bad Request", "Request body is missing or not valid JSON");
-        return ResponseEntity.badRequest().body(body);
+        String message = "Request body is missing or not valid JSON";
+        if (ex.getCause() instanceof InvalidFormatException bad && bad.getTargetType().isEnum()) {
+            message = "Invalid value '" + bad.getValue() + "'. Allowed: "
+                    + Arrays.toString(bad.getTargetType().getEnumConstants());
+        }
+        return ResponseEntity.badRequest().body(new ApiError(400, "Bad Request", message));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+        String state = cause instanceof SQLException sql ? sql.getSQLState() : null;
+
+        if ("23505".equals(state)) {
+            return conflict(duplicateMessage(cause.getMessage()));
+        }
+        if ("23503".equals(state)) {
+            return conflict("Related records prevent this operation");
+        }
+        return handleUnexpectedException(ex);
+    }
+
+    private ResponseEntity<ApiError> conflict(String message) {
+        ApiError body = new ApiError(409, "Conflict", message);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    private String duplicateMessage(String dbMessage) {
+        if (dbMessage.contains("problems_slug_key")) return "Slug has already been taken";
+        if (dbMessage.contains("users_username_key")) return "Username has already been taken";
+        if (dbMessage.contains("users_email_key")) return "Email has already been taken";
+        return "Value already exists";
     }
 }
