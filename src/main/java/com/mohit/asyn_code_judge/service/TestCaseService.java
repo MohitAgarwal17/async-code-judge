@@ -6,6 +6,7 @@ import com.mohit.asyn_code_judge.entity.TestCase;
 import com.mohit.asyn_code_judge.exception.TestCaseNotFoundException;
 import com.mohit.asyn_code_judge.repository.TestCaseRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +25,16 @@ public class TestCaseService {
         Problem problem = problemService.findById(problemId);
         TestCase testCase = new TestCase(problem, req.input(), req.expectedOutput(), req.sample());
         return repository.save(testCase);
+    }
+
+    @Transactional
+    public TestCase update(Long problemId, Long id, CreateTestCaseRequest req) {
+        TestCase testCase = repository.findByIdAndProblemId(id, problemId)
+                .orElseThrow(() -> new TestCaseNotFoundException(id));
+        testCase.setInput(req.input());
+        testCase.setSample(req.sample());
+        testCase.setExpectedOutput(req.expectedOutput());
+        return testCase;
     }
 
     public List<TestCase> findSamples(Long problemId) {

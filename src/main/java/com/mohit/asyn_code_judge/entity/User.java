@@ -32,6 +32,14 @@ public class User {
         this.createdAt = Instant.now();
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getEmail() { return email; }

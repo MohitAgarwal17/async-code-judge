@@ -22,6 +22,18 @@ public class TestCase {
     @JoinColumn(name = "problem_id", nullable = false)
     private Problem problem;
 
+    public void setExpectedOutput(String expectedOutput) {
+        this.expectedOutput = expectedOutput;
+    }
+
+    public void setInput(String input) {
+        this.input = input;
+    }
+
+    public void setSample(boolean sample) {
+        this.sample = sample;
+    }
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String input;
 
