@@ -23,8 +23,9 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(SubmissionNotFoundException.class)
-    public ResponseEntity<ApiError> submissionNotFound(SubmissionNotFoundException ex) {
+    @ExceptionHandler({SubmissionNotFoundException.class, ProblemNotFoundException.class,
+            TestCaseNotFoundException.class, UserNotFoundException.class})
+    public ResponseEntity<ApiError> notFound(RuntimeException ex) {
         ApiError body = new ApiError(404, "Not Found", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
@@ -33,24 +34,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> languageNotFound(UnsupportedLanguageException ex) {
         ApiError body = new ApiError(400, "Bad Request", ex.getMessage());
         return ResponseEntity.badRequest().body(body);
-    }
-
-    @ExceptionHandler(ProblemNotFoundException.class)
-    public ResponseEntity<ApiError> ProblemNotFound(ProblemNotFoundException ex) {
-        ApiError body = new ApiError(404, "Not Found", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
-    }
-
-    @ExceptionHandler(TestCaseNotFoundException.class)
-    public ResponseEntity<ApiError> TestCaseNotFound(TestCaseNotFoundException ex) {
-        ApiError body = new ApiError(404, "Not Found", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
-    }
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ApiError> handleUserNotFound(UserNotFoundException ex) {
-        ApiError body = new ApiError(404, "Not Found", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(java.lang.Exception.class)
