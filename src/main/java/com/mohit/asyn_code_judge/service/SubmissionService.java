@@ -66,6 +66,7 @@ public class SubmissionService {
 
         Submission submission = new Submission();
         submission.setLanguage(language);
+        submission.setSourceCode(request.sourceCode());
         submission.setStatus(SubmissionStatus.QUEUED);
         submission.setUser(user);
         submission.setProblem(problem);

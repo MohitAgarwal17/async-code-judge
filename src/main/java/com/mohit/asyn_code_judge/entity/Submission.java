@@ -25,6 +25,12 @@ public class Submission {
     @JoinColumn(name = "problem_id", nullable = false)
     private Problem problem;
 
+    @Column(name = "source_code", nullable = false, columnDefinition = "TEXT")
+    private String sourceCode;
+
+    public String getSourceCode() { return sourceCode; }
+    public void setSourceCode(String sourceCode) { this.sourceCode = sourceCode; }
+
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     public Problem getProblem() { return problem; }

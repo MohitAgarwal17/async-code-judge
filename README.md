@@ -19,6 +19,7 @@ You need JDK 25, Git and Docker Desktop (running).
 ```bash
 git clone https://github.com/MohitAgarwal17/async-code-judge.git
 cd async-code-judge
+cp .env.example .env    # then set a password in .env
 docker compose up -d
 ./mvnw spring-boot:run
 ```
@@ -67,7 +68,7 @@ On Windows PowerShell, use `curl.exe` instead of `curl`.
 The submission request and response:
 
 ```json
-{ "userId": 1, "problemId": 1, "language": "java" }
+{ "userId": 1, "problemId": 1, "language": "java", "sourceCode": "public class Main {}" }
 ```
 
 ```json

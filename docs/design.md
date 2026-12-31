@@ -6,8 +6,7 @@ A backend service for judging code submissions. A client submits for a problem
 and immediately receives a submission id with status `QUEUED`. Judging will
 happen in the background, and the client polls `GET /api/submissions/{id}`.
 
-This describes the Week 2 state. The judging worker is not built yet, and a
-submission does not yet store source code.
+This describes the Week 2 state. The judging worker is not built yet.
 
 ## 2. Goals and non-goals
 
@@ -51,7 +50,7 @@ erDiagram
 | `users` | id, username, email, created_at | username and email unique |
 | `problems` | id, title, slug, description, difficulty, time_limit_ms, memory_limit_mb, created_at | slug unique, limits above 0 |
 | `test_cases` | id, problem_id, input, expected_output, is_sample | deleted with its problem; index on problem_id |
-| `submissions` | id, language, status, user_id, problem_id | user and problem cannot be deleted while referenced |
+| `submissions` | id, language, source_code, status, user_id, problem_id | user and problem cannot be deleted while referenced |
 
 **Status lifecycle**
 
@@ -120,6 +119,6 @@ Reason: hidden cases would let users hardcode answers.
 
 - Integration tests against a real PostgreSQL container
 - Background worker that moves submissions through the status lifecycle
-- Store source code, output and timestamps on submissions
+- Store output and timestamps on submissions
 - Pagination for list endpoints
 - Authentication

@@ -40,14 +40,15 @@ class SubmissionServiceTest {
         when(problems.findById(2L)).thenReturn(Optional.of(mock(Problem.class)));
         when(submissions.save(any(Submission.class))).thenAnswer(call -> call.getArgument(0));
 
-        var response = service.createSubmission(new CreateSubmissionRequest("Java", 1L, 2L));
+        var response = service.createSubmission(new CreateSubmissionRequest("Java", 1L, 2L, "class Main {}"));
 
         assertEquals("java", response.language());
+        verify(submissions).save(argThat(s -> "class Main {}".equals(s.getSourceCode())));
     }
 
     @Test
     void rejectsUnsupportedLanguage() {
-        CreateSubmissionRequest request = new CreateSubmissionRequest("ruby", 1L, 1L);
+        CreateSubmissionRequest request = new CreateSubmissionRequest("ruby", 1L, 1L, "class Main {}");
 
         assertThrows(UnsupportedLanguageException.class, () -> service.createSubmission(request));
 
@@ -57,7 +58,7 @@ class SubmissionServiceTest {
     @Test
     void rejectsUnknownUser() {
         when(users.findById(2L)).thenReturn(Optional.empty());
-        CreateSubmissionRequest request = new CreateSubmissionRequest("java", 2L, 1L);
+        CreateSubmissionRequest request = new CreateSubmissionRequest("java", 2L, 1L, "class Main {}");
 
         assertThrows(UserNotFoundException.class, () -> service.createSubmission(request));
 
@@ -68,7 +69,7 @@ class SubmissionServiceTest {
     void rejectsUnknownProblem() {
         when(users.findById(1L)).thenReturn(Optional.of(mock(User.class)));
         when(problems.findById(2L)).thenReturn(Optional.empty());
-        CreateSubmissionRequest request = new CreateSubmissionRequest("java", 1L, 2L);
+        CreateSubmissionRequest request = new CreateSubmissionRequest("java", 1L, 2L, "class Main {}");
 
         assertThrows(ProblemNotFoundException.class, () -> service.createSubmission(request));
 
@@ -81,7 +82,7 @@ class SubmissionServiceTest {
         when(problems.findById(1L)).thenReturn(Optional.of(mock(Problem.class)));
         when(submissions.save(any(Submission.class))).thenAnswer(call -> call.getArgument(0));
 
-        var response = service.createSubmission(new CreateSubmissionRequest("java", 1L, 1L));
+        var response = service.createSubmission(new CreateSubmissionRequest("java", 1L, 1L, "class Main {}"));
 
         assertEquals(SubmissionStatus.QUEUED, response.status());
     }
