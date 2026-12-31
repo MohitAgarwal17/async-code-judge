@@ -1,9 +1,7 @@
 package com.mohit.asyn_code_judge.service;
 
 import com.mohit.asyn_code_judge.dto.CreateUserRequest;
-import com.mohit.asyn_code_judge.entity.Problem;
 import com.mohit.asyn_code_judge.entity.User;
-import com.mohit.asyn_code_judge.exception.ProblemNotFoundException;
 import com.mohit.asyn_code_judge.exception.UserNotFoundException;
 import com.mohit.asyn_code_judge.repository.UserRepository;
 import org.springframework.stereotype.Service;

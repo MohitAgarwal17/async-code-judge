@@ -1,7 +1,6 @@
 package com.mohit.asyn_code_judge.controller;
 
 import com.mohit.asyn_code_judge.dto.CreateUserRequest;
-import com.mohit.asyn_code_judge.dto.ProblemResponse;
 import com.mohit.asyn_code_judge.dto.UserResponse;
 import com.mohit.asyn_code_judge.entity.User;
 import com.mohit.asyn_code_judge.service.UserService;
