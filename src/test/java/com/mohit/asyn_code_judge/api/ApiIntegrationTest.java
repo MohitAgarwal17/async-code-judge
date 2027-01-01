@@ -64,10 +64,10 @@ class ApiIntegrationTest {
         return createAndReturnId("/api/problems", problemJson("two-sum"));
     }
 
-    private String submissionJson(long userId, long problemId, String language) {
+    private String submissionJson(long userId, long problemId, String language, String sourceCode) {
         return """
-            {"userId": %d, "problemId": %d, "language": "%s", "sourceCode": "class Main {}"}
-            """.formatted(userId, problemId, language);
+            {"userId": %d, "problemId": %d, "language": "%s", "sourceCode": "%s"}
+            """.formatted(userId, problemId, language, sourceCode);
     }
 
     private String testCaseJson(String input, String output, boolean sample) {
@@ -80,7 +80,7 @@ class ApiIntegrationTest {
     void submissionIsQueuedAndCanBeFetched() throws Exception {
         long userId = createUser();
         long problemId = createProblem();
-        String submission = submissionJson(userId, problemId, "Java");
+        String submission = submissionJson(userId, problemId, "Java", "class Main {}");
 
         String response = mockMvc.perform(post("/api/submissions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -114,7 +114,7 @@ class ApiIntegrationTest {
     void deletingAProblemWithSubmissionsReturns409() throws Exception {
         long userId = createUser();
         long problemId = createProblem();
-        String submission = submissionJson(userId, problemId, "java");
+        String submission = submissionJson(userId, problemId, "java", "class Main {}");
 
         mockMvc.perform(post("/api/submissions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -154,13 +154,29 @@ class ApiIntegrationTest {
     void invalidSubmissionReturns400AndSavesNothing() throws Exception {
         long userId = createUser();
         long problemId = createProblem();
-        String submission = submissionJson(userId, problemId, "Ruby");
+        String submission = submissionJson(userId, problemId, "Ruby", "class MyClass {}");
 
         mockMvc.perform(post("/api/submissions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(submission))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Ruby is not supported"));
+
+        assertThat(submissions.count()).isZero();
+    }
+
+    @Test
+    void submissionWithNullCharacterReturns400AndSavesNothing() throws Exception {
+        long userId = createUser();
+        long problemId = createProblem();
+
+        String submission = submissionJson(userId, problemId, "java", "\\u0000Main {}");
+
+        mockMvc.perform(post("/api/submissions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(submission))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("sourceCode must not contain the NUL character"));
 
         assertThat(submissions.count()).isZero();
     }
