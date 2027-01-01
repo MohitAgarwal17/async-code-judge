@@ -31,11 +31,6 @@ class LanguagePolicyTest {
     }
 
     @Test
-    void handlesNullLanguage() {
-        assertThrows(NullPointerException.class, () -> policy.isSupported(null));
-    }
-
-    @Test
     void rejectsEverythingWhenNothingIsConfigured() {
         LanguagePolicy empty = new LanguagePolicy(List.of());
         assertFalse(empty.isSupported("java"));

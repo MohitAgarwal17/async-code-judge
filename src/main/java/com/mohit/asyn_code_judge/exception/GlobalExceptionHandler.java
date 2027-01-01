@@ -88,12 +88,20 @@ public class GlobalExceptionHandler {
         if ("23503".equals(state)) {
             return conflict("Related records prevent this operation");
         }
+        if ("22021".equals(state)) {
+            return badRequest("Text fields cannot contain null characters");
+        }
         return handleUnexpectedException(ex);
     }
 
     private ResponseEntity<ApiError> conflict(String message) {
         ApiError body = new ApiError(409, "Conflict", message);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    private ResponseEntity<ApiError> badRequest(String message) {
+        ApiError body = new ApiError(400, "Bad Request", message);
+        return ResponseEntity.badRequest().body(body);
     }
 
     private String duplicateMessage(String dbMessage) {
