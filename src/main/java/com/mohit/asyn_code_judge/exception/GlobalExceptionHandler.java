@@ -32,8 +32,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnsupportedLanguageException.class)
     public ResponseEntity<ApiError> languageNotFound(UnsupportedLanguageException ex) {
-        ApiError body = new ApiError(400, "Bad Request", ex.getMessage());
-        return ResponseEntity.badRequest().body(body);
+        return badRequest(ex.getMessage());
     }
 
     @ExceptionHandler(java.lang.Exception.class)
@@ -54,8 +53,7 @@ public class GlobalExceptionHandler {
         if (ex.getRequiredType() == SubmissionStatus.class) {
             message = message + ". Allowed: " + Arrays.toString(SubmissionStatus.values());
         }
-        ApiError body = new ApiError(400, "Bad Request", message);
-        return ResponseEntity.badRequest().body(body);
+        return badRequest(message);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -63,8 +61,7 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> e.getField() + " " + e.getDefaultMessage())
                 .collect(Collectors.joining(", "));
-        ApiError body = new ApiError(400, "Bad Request", message);
-        return ResponseEntity.badRequest().body(body);
+        return badRequest(message);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -74,7 +71,7 @@ public class GlobalExceptionHandler {
             message = "Invalid value '" + bad.getValue() + "'. Allowed: "
                     + Arrays.toString(bad.getTargetType().getEnumConstants());
         }
-        return ResponseEntity.badRequest().body(new ApiError(400, "Bad Request", message));
+        return badRequest(message);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

@@ -180,4 +180,16 @@ class ApiIntegrationTest {
 
         assertThat(submissions.count()).isZero();
     }
+
+    @Test
+    void usernameWithNullCharacterReturns400AndSavesNothing() throws Exception {
+        mockMvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username": "a\\u0000b", "email": "nul@example.com"}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Text fields cannot contain null characters"));
+
+        assertThat(users.count()).isZero();
+    }
 }
